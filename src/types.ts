@@ -2,6 +2,7 @@
  * 领域模型：车厢、货物、摆放。全部几何量为正整数（位置为非负整数格）。
  * 重量/载重以有理数字符串存储（如 "10"、"2.5"、"5/2"），计算时解析为 Rat。
  */
+import type { IdentityState } from './identity/types';
 
 export type IVec3 = [number, number, number];
 
@@ -108,6 +109,8 @@ export interface ProjectState {
   validation: ValidationRecord | null;
   confirmed: ConfirmedRecord | null;
   searchRecord: SearchRecord | null;
+  /** 装载身份实扫核对状态：计划/观测/证据/确认分开持版。 */
+  identity: IdentityState;
 }
 
 export function isInt(n: unknown): n is number {

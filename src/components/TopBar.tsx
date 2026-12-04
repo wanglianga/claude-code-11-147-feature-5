@@ -1,5 +1,6 @@
 import { ProjectMeta } from '../db';
 import { ProjectState } from '../types';
+import { ReconcileResult } from '../identity/reconcile';
 
 interface Props {
   project: ProjectState;
@@ -8,6 +9,7 @@ interface Props {
   canUndo: boolean;
   canRedo: boolean;
   saveNote: string;
+  identityResult: ReconcileResult | null;
   onSwitchProject: (id: string) => void;
   onNewProject: () => void;
   onDeleteProject: () => void;
@@ -23,6 +25,7 @@ export default function TopBar({
   canUndo,
   canRedo,
   saveNote,
+  identityResult,
   onSwitchProject,
   onNewProject,
   onDeleteProject,
@@ -63,6 +66,28 @@ export default function TopBar({
       <span className={`badge ${confFresh ? 'ok' : confirmed ? 'err' : ''}`}>
         {confFresh ? '确认✓有效' : confirmed ? '确认已失效' : '未确认'}
       </span>
+      {project.identity.plan && (
+        <>
+          <span className="badge">核对 计v{project.identity.planVersion}/观v{project.identity.observationVersion}</span>
+          <span
+            className={`badge ${
+              identityResult?.status === 'unique' ? 'ok' : identityResult?.status === 'ambiguous' ? 'warn' : 'err'
+            }`}
+          >
+            {identityResult
+              ? identityResult.status === 'unique'
+                ? '身份✓唯一'
+                : identityResult.status === 'ambiguous'
+                  ? '身份待核'
+                  : identityResult.status === 'anomaly'
+                    ? '身份异常'
+                    : identityResult.status === 'no-perfect-match'
+                      ? '无完美匹配'
+                      : '核对中'
+              : '待核对'}
+          </span>
+        </>
+      )}
       <span style={{ flex: 1 }} />
       <span className="badge">{saveNote}</span>
     </div>

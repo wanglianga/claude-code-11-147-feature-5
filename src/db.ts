@@ -1,4 +1,5 @@
 import type { ProjectState } from './types';
+import { migrateProject } from './project';
 
 /** IndexedDB 工程存取：一个库一张 projects 表，整份 ProjectState 作为记录体。 */
 
@@ -54,7 +55,7 @@ export async function loadProject(id: string): Promise<ProjectState | null> {
   const db = await openDb();
   try {
     const rec = await tx(db, 'readonly', (s) => s.get(id) as IDBRequest<SavedProject | undefined>);
-    return rec?.state ?? null;
+    return rec ? migrateProject(rec.state) : null;
   } finally {
     db.close();
   }

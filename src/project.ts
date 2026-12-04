@@ -1,4 +1,5 @@
 import { cargoColor } from './colors';
+import { emptyIdentityState } from './identity/types';
 import { Rat } from './rational';
 import {
   CargoItem,
@@ -30,6 +31,7 @@ export function seedProject(): ProjectState {
     validation: null,
     confirmed: null,
     searchRecord: null,
+    identity: emptyIdentityState(),
   };
 }
 
@@ -44,7 +46,14 @@ export function emptyProject(name = '未命名工程'): ProjectState {
     validation: null,
     confirmed: null,
     searchRecord: null,
+    identity: emptyIdentityState(),
   };
+}
+
+/** 旧版 IndexedDB 记录没有 identity 字段，载入时补齐，保证刷新/升级不破坏老工程。 */
+export function migrateProject(p: ProjectState): ProjectState {
+  if (p.identity) return p;
+  return { ...p, identity: emptyIdentityState() };
 }
 
 export function newCargoId(existing: CargoItem[]): string {
@@ -194,6 +203,7 @@ export function importProjectJSON(text: string): ImportResult {
       validation: null,
       confirmed: null,
       searchRecord: null,
+      identity: emptyIdentityState(),
     },
   };
 }
